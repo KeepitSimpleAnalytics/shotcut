@@ -1800,3 +1800,33 @@ void ShotcutSettings::setScreenRecorderPath(const QString &path)
 {
     settings.setValue("screenRecorderPath", path);
 }
+
+bool ShotcutSettings::aiServerEnabled() const
+{
+    return settings.value("aiServer/enabled", false).toBool();
+}
+
+void ShotcutSettings::setAiServerEnabled(bool enabled)
+{
+    settings.setValue("aiServer/enabled", enabled);
+}
+
+int ShotcutSettings::aiServerPort() const
+{
+    return settings.value("aiServer/port", 8765).toInt();
+}
+
+void ShotcutSettings::setAiServerPort(int port)
+{
+    settings.setValue("aiServer/port", port);
+}
+
+QString ShotcutSettings::aiServerToken() const
+{
+    return settings.value("aiServer/token").toString();
+}
+
+void ShotcutSettings::setAiServerToken(const QString &token)
+{
+    settings.setValue("aiServer/token", token);
+}

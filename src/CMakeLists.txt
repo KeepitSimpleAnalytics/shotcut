@@ -10,6 +10,7 @@ add_executable(shotcut WIN32 MACOSX_BUNDLE
   commands/subtitlecommands.cpp commands/subtitlecommands.h
   commands/timelinecommands.cpp commands/timelinecommands.h
   commands/undohelper.cpp commands/undohelper.h
+  controllers/aicontroller.cpp controllers/aicontroller.h
   controllers/filtercontroller.cpp controllers/filtercontroller.h
   controllers/scopecontroller.cpp controllers/scopecontroller.h
   database.cpp database.h

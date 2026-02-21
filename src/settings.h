@@ -400,6 +400,14 @@ public:
     void saveCustomColors();
     void restoreCustomColors();
 
+    // AI Server
+    bool aiServerEnabled() const;
+    void setAiServerEnabled(bool enabled);
+    int aiServerPort() const;
+    void setAiServerPort(int port);
+    QString aiServerToken() const;
+    void setAiServerToken(const QString &token);
+
 public slots:
     void reset();
 

@@ -22,6 +22,7 @@
 #include "actions.h"
 #include "autosavefile.h"
 #include "commands/playlistcommands.h"
+#include "controllers/aicontroller.h"
 #include "controllers/filtercontroller.h"
 #include "controllers/scopecontroller.h"
 #include "database.h"
@@ -910,6 +911,47 @@ void MainWindow::setupAndConnectDocks()
     tabifyDockWidget(m_keyframesDock, m_timelineDock);
     m_recentDock->raise();
     resetDockCorners();
+
+    // AI Controller
+    m_aiController = new AiController(this);
+    if (Settings.aiServerEnabled())
+        m_aiController->start();
+    connect(m_timelineDock->model(), &MultitrackModel::modified, m_aiController, [this]() {
+        m_aiController->broadcastEvent("timeline.modified", {});
+    });
+    connect(m_timelineDock->model(), &MultitrackModel::appended, m_aiController,
+            [this](int trackIndex, int clipIndex) {
+                m_aiController->broadcastEvent("timeline.clipAppended",
+                                               {{"trackIndex", trackIndex},
+                                                {"clipIndex", clipIndex}});
+            });
+    connect(m_timelineDock->model(), &MultitrackModel::inserted, m_aiController,
+            [this](int trackIndex, int clipIndex) {
+                m_aiController->broadcastEvent("timeline.clipInserted",
+                                               {{"trackIndex", trackIndex},
+                                                {"clipIndex", clipIndex}});
+            });
+    connect(m_timelineDock->model(), &MultitrackModel::overWritten, m_aiController,
+            [this](int trackIndex, int clipIndex) {
+                m_aiController->broadcastEvent("timeline.clipOverwritten",
+                                               {{"trackIndex", trackIndex},
+                                                {"clipIndex", clipIndex}});
+            });
+    connect(m_timelineDock->model(), &MultitrackModel::created, m_aiController,
+            [this]() { m_aiController->broadcastEvent("timeline.opened", {}); });
+    connect(m_timelineDock->model(), &MultitrackModel::closed, m_aiController,
+            [this]() { m_aiController->broadcastEvent("timeline.closed", {}); });
+    connect(m_player, &Player::seeked, m_aiController, [this](int pos) {
+        m_aiController->broadcastEvent("player.seeked", {{"position", pos}});
+    });
+    connect(m_player, &Player::played, m_aiController, [this](double speed) {
+        m_aiController->broadcastEvent("player.played", {{"speed", speed}});
+    });
+    connect(m_player, &Player::paused, m_aiController, [this](int pos) {
+        m_aiController->broadcastEvent("player.paused", {{"position", pos}});
+    });
+    connect(this, &MainWindow::producerOpened, m_aiController,
+            [this]() { m_aiController->broadcastEvent("project.producerOpened", {}); });
 }
 
 void MainWindow::setupMenuFile()

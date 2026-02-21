@@ -54,6 +54,7 @@ class KeyframesDock;
 class MarkersDock;
 class NotesDock;
 class SubtitlesDock;
+class AiController;
 class ScreenCapture;
 
 class MainWindow : public QMainWindow
@@ -222,6 +223,7 @@ private:
     std::unique_ptr<QWidget> m_producerWidget;
     FilesDock *m_filesDock;
     ScreenCapture *m_screenCapture;
+    AiController *m_aiController;
 
 public slots:
     bool isCompatibleWithGpuMode(MltXmlChecker &checker, QString &fileName);
